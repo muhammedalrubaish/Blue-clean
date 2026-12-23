@@ -38,7 +38,14 @@ nav button{color:#fff;border-radius:10px;font-weight:500;padding-inline:14px}
 nav button[aria-pressed=true]{background:#fff;color:#1746d6;font-weight:700}
 main.w{position:relative;padding-top:8px;padding-bottom:110px}
 .hang{background:var(--sun);color:#10162b;border-radius:26px;padding:22px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;position:relative}
-.hang::before{content:"";width:62px;height:62px;border-radius:50%;background:var(--blue);position:absolute;top:20px;inset-inline-end:22px}
+.hang .dot{width:62px;height:62px;border-radius:50%;background:var(--blue);color:#fff;position:absolute;top:20px;inset-inline-end:22px;display:grid;place-items:center}.hang .dot svg{width:34px;height:34px}.hang.alert .dot{background:#fff;color:#b81c16}
+svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}[dir=rtl] svg.flip{transform:scaleX(-1)}
+button:has(>svg.i){display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.steps svg{display:block;margin-bottom:3px}.facts svg{width:17px;height:17px;vertical-align:-3px;margin-inline-end:5px}
+#bell{margin-inline-start:auto;padding:0;width:44px;position:relative}#bell svg{width:24px;height:24px}
+#bell b{position:absolute;top:1px;inset-inline-end:0;min-width:20px;height:20px;border-radius:10px;background:#d3221b;color:#fff;font-size:12px;line-height:20px;padding-inline:5px;text-align:center}
+#evs{list-style:none;margin:14px 0;padding:0}#evs li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+#evs .c{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--act);color:#fff}#evs .hot .c{background:#b81c16}#evs p{line-height:1.4}#evs .new p{font-weight:700}#evs small{font-size:13px;color:var(--mut)}
 .hang .no{font-size:clamp(76px,20vw,150px);font-weight:800;line-height:1}
 .hang .say{font-size:20px;font-weight:700;padding-inline-end:80px}
 .hang .go{background:#10162b;color:#fff;font-size:20px;min-height:58px;width:100%}
@@ -62,7 +69,7 @@ h2{font-size:22px;font-weight:800}
 .job>div{display:grid;gap:10px}
 .empty{padding:28px 0;color:var(--mut)}
 .note{font-size:14px;color:var(--mut);margin-top:22px;max-width:70ch}
-.fab{position:fixed;bottom:18px;inset-inline:16px;max-width:1048px;margin:auto;min-height:58px;font-size:18px;display:block;width:calc(100% - 32px);box-shadow:0 6px 24px #0005}
+.fab{position:fixed;bottom:18px;inset-inline:16px;max-width:1048px;margin:auto;min-height:58px;font-size:18px;width:calc(100% - 32px);box-shadow:0 6px 24px #0005}
 dialog{border:0;border-radius:20px;padding:20px;width:min(480px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:hidden auto;overscroll-behavior:contain;background:var(--card);color:var(--ink)}
 dialog::backdrop{background:#060914c4}
 form{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-top:18px}
@@ -99,16 +106,16 @@ form .acts{margin-top:2px}form .acts .go{flex:1}
 <header><div class="w">
 <div class="top"><h1 data-t="title">شقق السليمانية</h1>
 <div class="who"><label for="me" data-t="as">جرّب بصفة</label><select id="me"></select><button id="lang" type="button">EN</button></div></div>
-<nav><button type="button" id="t-board" aria-pressed="true" data-t="board">اللوحة</button><button type="button" id="t-log" aria-pressed="false" data-t="log">السجل</button><button type="button" id="t-names" data-t="names">الأسماء</button></nav>
+<nav><button type="button" id="t-board" aria-pressed="true" data-t="board">اللوحة</button><button type="button" id="t-log" aria-pressed="false" data-t="log">السجل</button><button type="button" id="t-names" data-t="names">الأسماء</button><button type="button" id="bell"></button></nav>
 </div></header>
 <div id="sc"><main class="w">
 <section id="board"><div id="hero"></div>
-<div class="bar"><h2 data-t="rest">باقي الشقق</h2><button type="button" class="quiet" id="copy" data-t="copy">انسخ الملخص للواتساب</button></div>
+<div class="bar"><h2 data-t="rest">باقي الشقق</h2><button type="button" class="quiet" id="copy" data-i="copy" data-t="copy">انسخ الملخص للواتساب</button></div>
 <div id="list"></div></section>
 <section id="log" hidden></section>
 <p class="note"><span data-t="demo">نموذج للتجربة: الشقق والأوقات المعروضة أمثلة، وما تغيّره يُحفظ على جهازك فقط ولا يصل لغيرك.</span> <button type="button" class="quiet" id="reset" data-t="reset">أعد الأمثلة</button></p>
 </main></div>
-<button type="button" class="go fab" id="add" data-t="add">طلب تنظيف جديد</button>
+<button type="button" class="go fab" id="add" data-i="plus" data-t="add">طلب تنظيف جديد</button>
 <div id="toast" role="status" hidden><span></span><button type="button" data-t="undo">تراجع</button></div>
 <dialog id="dlg" aria-labelledby="dlg-h"><h2 id="dlg-h"></h2><form id="f" novalidate>
 <label><span data-t="unit">رقم الشقة</span><input id="f-unit" list="units" autocomplete="off" maxlength="12" dir="ltr"><datalist id="units"></datalist></label>
@@ -120,6 +127,7 @@ form .acts{margin-top:2px}form .acts .go{flex:1}
 <p class="bad" id="f-err" role="alert" hidden></p>
 <div class="acts"><button class="go" data-t="save">حفظ</button><button type="button" class="quiet" id="f-x" data-t="close">إغلاق</button><button type="button" class="bad" id="f-del" data-t="del">إلغاء الطلب</button></div></form></dialog>
 <dialog id="nm" aria-labelledby="nm-h"><h2 id="nm-h" data-t="names">الأسماء</h2><form id="nf"><div id="nbox" style="display:grid;gap:12px"></div><div class="acts"><button class="go" data-t="save">حفظ</button><button type="button" class="quiet" id="n-x" data-t="close">إغلاق</button></div></form></dialog>
+<dialog id="nt" aria-labelledby="nt-h"><h2 id="nt-h" data-t="notif">الإشعارات</h2><ul id="evs"></ul><p class="note" style="margin:0 0 16px" data-t="notifn">في هذا النموذج تظهر الإشعارات هنا فقط، ولا تصل إلى شاشة الجوال بعد.</p><div class="acts"><button type="button" class="go" id="nt-x" data-t="close">إغلاق</button></div></dialog>
 <script>
 {
 const $=i=>document.getElementById(i),MIN=6e4,KEY='turnover-v1';
@@ -134,6 +142,13 @@ none:['لا توجد طلبات مفتوحة','No open requests'],noneh:['أضف
 eu:['اكتب رقم الشقة.','Enter the unit number.'],eo:['حدد وقت الخروج، أو علّم أن الضيف خرج.','Set the checkout time, or tick that the guest has left.'],dup:['لهذه الشقة طلب مفتوح. عدّله بدل إضافة طلب ثانٍ.','This unit already has an open request. Edit that one instead.'],
 newt:['طلب تنظيف جديد','New cleaning request'],edt:['تعديل طلب','Edit request'],copied:['نُسخ الملخص','Summary copied'],nocopy:['تعذر النسخ على هذا المتصفح','Copy failed in this browser'],added:['أُضيف الطلب','Request added'],saved:['حُفظ التعديل','Saved'],deld:['أُلغي الطلب','Request cancelled'],
 cnt:['تنظيف مكتمل','cleanings completed'],avg:['متوسط التنظيف {n} دقيقة','Average clean {n} min'],month:['الشهر','Month'],per:['عدد التنظيفات لكل شقة','Cleanings per unit'],hist:['التفاصيل','Details'],nolog:['لا يوجد تنظيف مكتمل في هذا الشهر.','No completed cleanings this month.'],min:['{n} دقيقة','{n} min'],mgr:['مسؤول','Manager'],wkr:['عامل نظافة','Cleaner']};
+const P={s0:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',s1:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',s2:'<path d="M21 3l-8 8M10 8l6 6M10 8c-3.500 1.200-6 4.500-7 10l3 3c5.500-1 8.800-3.500 10-7M6 21l3-4M3 18l4-3"/>',s3:'<circle cx="12" cy="12" r="9"/><path d="M8 12.500l2.700 2.700L16 9.500"/>',
+ins:'<path d="M3 11l9-8 9 8v10H3z"/><circle cx="12" cy="12" r="2"/><path d="M8 18.500a4 4 0 0 1 8 0"/>',ur:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',ct:'<path d="M22 16.900v3a2 2 0 0 1-2.200 2A19.800 19.800 0 0 1 2.100 4.200 2 2 0 0 1 4.100 2h3a2 2 0 0 1 2 1.700c.1 1 .4 1.900.7 2.800a2 2 0 0 1-.4 2.100L8.100 9.900a16 16 0 0 0 6 6l1.300-1.300a2 2 0 0 1 2.100-.4c.9.300 1.800.6 2.800.7a2 2 0 0 1 1.700 2z"/>',
+edit:'<path d="M17 3a2.800 2.800 0 0 1 4 4L7.500 20.500 2 22l1.500-5.500z"/>',copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>',plus:'<path d="M12 5v14M5 12h14"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.300 21a2 2 0 0 0 3.400 0"/>',del:'<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>'};
+const ic=k=>`<svg class="i${k==='s1'?' flip':''}" viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg>`;
+Object.assign(T,{notif:['الإشعارات','Notifications'],notifn:['في هذا النموذج تظهر الإشعارات هنا فقط، ولا تصل إلى شاشة الجوال بعد.','In this trial, notifications appear here only and do not reach the phone screen yet.'],notif0:['لا توجد إشعارات.','No notifications.'],
+e_new:['طلب جديد: {u}، الخروج {t}','New request: {u}, checkout {t}'],e_newu:['طلب مستعجل: {u}، الخروج {t}','Urgent request: {u}, checkout {t}'],e_left:['{u}: خرج الضيف، جاهزة للتنظيف','{u}: guest left, ready to clean'],e_start:['{u}: بدأ التنظيف','{u}: cleaning started'],e_done:['{u}: تم التنظيف','{u}: cleaning done'],e_ins:['{u}: الضيف ما زال بالداخل','{u}: guest still inside'],e_ct:['{u}: يتواصل مع الضيف الآن','{u}: contacting the guest now'],e_ur:['{u}: مستعجلة','{u}: urgent'],e_time:['{u}: وقت خروج جديد {t}','{u}: new checkout time {t}'],e_del:['{u}: أُلغي الطلب','{u}: request cancelled']});
+const EI={new:'plus',newu:'ur',left:'s1',start:'s2',done:'s3',ins:'ins',ct:'ct',ur:'ur',time:'s0',del:'del'};
 const DEF=['مسؤول 1','مسؤول 2','عامل 1','عامل 2'],DEN=['Manager 1','Manager 2','Cleaner 1','Cleaner 2'];
 let S,tab='board',month='',editId=null,back=null,tm;
 const L=()=>S.en?1:0,t=(k,o={})=>T[k][L()].replace(/\{(\w)\}/g,(_,x)=>o[x]);
@@ -151,30 +166,36 @@ function seed(){const n=Date.now(),r=m=>Math.round((n+m*MIN)/(15*MIN))*15*MIN,a=
  const J=(unit,by,out,st,w,s=[],note='')=>({id:id++,unit,by,out,st,w,s,note});
  const jobs=[J('B07',1,r(-20),0,null),J('B12',0,r(55),0,null),J('B36',1,r(-15),1,null,[a(-8)]),J('B24',0,r(-30),2,2,[a(-24),a(-18)]),J('B28',0,r(-110),3,3,[a(-108),a(-101),a(-66)])];
  [['B24',1,36,2],['B28',1,34,2],['B24',2,36,3],['B28',2,39,2],['B12',3,41,3],['B36',4,33,2],['B07',5,38,3],['B24',6,35,2],['B12',8,42,2]].forEach(([u,d,m,w],i)=>{const o=at(plus(d0(n),-d),i%2?'13:00':'12:00');jobs.push(J(u,i%2,o,3,w,[o,o+4*MIN,o+(4+m)*MIN]))});
- return{jobs,names:[],me:0,en:false,id}}
+ const E=(k,u,by,to,m)=>({id:id++,k,u,by,to,at:a(m),t:null});
+ return{jobs,names:[],me:0,en:false,ev:[E('done','B28',3,'m',-66),E('left','B24',0,'w',-24),E('start','B24',2,'m',-18),E('left','B36',1,'w',-8)],seen:[0,0,0,0],id}}
+// to: m المسؤولون، w العمال، a الجميع. من قام بالفعل لا يصله إشعار
+const note=(k,j,to)=>{S.ev.push({id:S.id++,k,u:j.unit,by:S.me,to,at:Date.now(),t:j.out});S.ev=S.ev.slice(-60)};
+const mine=()=>S.ev.filter(x=>x.by!==S.me&&(x.to==='a'||x.to===(wkr()?'w':'m')));
+const fresh=()=>mine().filter(x=>x.id>(S.seen[S.me]||0)).length;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch{}
 if(!S?.jobs)S=seed();
+S.ev??=[];S.seen??=[0,0,0,0];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const open=()=>S.jobs.filter(j=>j.st<3||d0(j.s[2])===d0(Date.now()));
 const lateBy=j=>j.st===0?Math.floor((Date.now()-j.out)/MIN):0;
 function order(){const rank=j=>j.st===3?9:j.ins?(wkr()?1.5:-1):wkr()?(j.st===2?(j.w===S.me?0:3):j.st===1?1:2):j.st;
  const key=j=>rank(j)-(j.ur&&!j.ins&&j.st<2?.3:0);
  return open().sort((a,b)=>key(a)-key(b)||(a.st===0?a.out-b.out:(a.s[0]||0)-(b.s[0]||0)))}
-const steps=j=>`<ol class="steps">${[0,1,2,3].map(i=>`<li class="${i<=j.st?'on':''}"><b>${t('s'+i)}</b>${i?time(j.s[i-1]):time(j.out)}</li>`).join('')}</ol>`;
-const facts=j=>{const f=[],l=lateBy(j);if(j.ur&&j.st<3)f.push(`<span class="ur">${t('ur')}</span>`);if(j.ins){f.push(`<span class="bad">${t('ins')}</span>`,`<span>${t('insb',{x:e(nm(j.ins.by)),t:time(j.ins.at)})}</span>`,j.ins.ct!=null?`<span>${t('ctd',{x:e(nm(j.ins.ct))})}</span>`:`<span class="bad">${t('noct')}</span>`)}if(l>0)f.push(`<span class="bad">${t('late',{n:l})}</span>`);
+const steps=j=>`<ol class="steps">${[0,1,2,3].map(i=>`<li class="${i<=j.st?'on':''}">${ic('s'+i)}<b>${t('s'+i)}</b>${i?time(j.s[i-1]):time(j.out)}</li>`).join('')}</ol>`;
+const facts=j=>{const f=[],l=lateBy(j);if(j.ur&&j.st<3)f.push(`<span class="ur">${ic('ur')}${t('ur')}</span>`);if(j.ins){f.push(`<span class="bad">${ic('ins')}${t('ins')}</span>`,`<span>${t('insb',{x:e(nm(j.ins.by)),t:time(j.ins.at)})}</span>`,j.ins.ct!=null?`<span>${t('ctd',{x:e(nm(j.ins.ct))})}</span>`:`<span class="bad">${t('noct')}</span>`)}if(l>0)f.push(`<span class="bad">${t('late',{n:l})}</span>`);
  f.push(`<span>${t('by',{x:e(nm(j.by))})}</span>`);if(j.w!=null)f.push(`<span>${t('wk',{x:e(nm(j.w))})}</span>`);if(j.note)f.push(`<span><bdi>${e(j.note)}</bdi></span>`);return`<div class="facts">${f.join('')}</div>`};
 const can=j=>j.st===0||(wkr()&&(j.st===1||(j.st===2&&j.w===S.me)));
 const canIns=j=>wkr()&&!j.ins&&(j.st===1||(j.st===0&&Date.now()>=j.out)||(j.st===2&&j.w===S.me));
-const acts=j=>{const free=j.ins&&j.ins.ct==null&&!wkr(),b=(free?`<button type="button" class="go" data-ct="${j.id}">${t('ct')}</button>`:'')+(can(j)?`<button type="button" class="${free?'quiet':'go'}" data-go="${j.id}">${t('a'+j.st)}</button>`:'')+(canIns(j)?`<button type="button" class="warn" data-ins="${j.id}">${t('ins')}</button>`:'')+(j.st<2&&!wkr()?`<button type="button" class="quiet" data-ur="${j.id}">${t(j.ur?'unur':'ur')}</button>`:'')+(j.st<3&&!wkr()?`<button type="button" class="quiet" data-ed="${j.id}">${t(j.ins?'newo':'edit')}</button>`:'');return b?`<div class="acts">${b}</div>`:''};
+const acts=j=>{const free=j.ins&&j.ins.ct==null&&!wkr(),b=(free?`<button type="button" class="go" data-ct="${j.id}">${ic('ct')}${t('ct')}</button>`:'')+(can(j)?`<button type="button" class="${free?'quiet':'go'}" data-go="${j.id}">${ic('s'+(j.st+1))}${t('a'+j.st)}</button>`:'')+(canIns(j)?`<button type="button" class="warn" data-ins="${j.id}">${ic('ins')}${t('ins')}</button>`:'')+(j.st<2&&!wkr()?`<button type="button" class="quiet" data-ur="${j.id}">${ic('ur')}${t(j.ur?'unur':'ur')}</button>`:'')+(j.st<3&&!wkr()?`<button type="button" class="quiet" data-ed="${j.id}">${ic(j.ins?'s0':'edit')}${t(j.ins?'newo':'edit')}</button>`:'');return b?`<div class="acts">${b}</div>`:''};
 function draw(){
  document.documentElement.lang=L()?'en':'ar';document.documentElement.dir=L()?'ltr':'rtl';
- document.querySelectorAll('[data-t]').forEach(x=>x.textContent=t(x.dataset.t));$('lang').textContent=L()?'عربي':'EN';
+ document.querySelectorAll('[data-t]').forEach(x=>{x.textContent=t(x.dataset.t);if(x.dataset.i)x.insertAdjacentHTML('afterbegin',ic(x.dataset.i))});$('lang').textContent=L()?'عربي':'EN';
  $('me').innerHTML=[0,1,2,3].map(i=>`<option value="${i}" ${i===S.me?'selected':''}>${e(nm(i))}</option>`).join('');
  $('t-log').setAttribute('aria-pressed',tab==='log');
  $('board').hidden=tab!=='board';$('log').hidden=tab!=='log';$('add').hidden=wkr()||tab!=='board';live()}
-function live(){const n=S.jobs.filter(j=>j.ins).length;$('t-board').textContent=t('board')+(n?` (${n})`:'');$('t-board').setAttribute('aria-pressed',tab==='board');if(tab==='log')return drawLog();
+function live(){const nw=fresh();$('bell').innerHTML=ic('bell')+(nw?`<b>${nw}</b>`:'');$('bell').setAttribute('aria-label',t('notif')+(nw?' '+nw:''));const n=S.jobs.filter(j=>j.ins).length;$('t-board').textContent=t('board')+(n?` (${n})`:'');$('t-board').setAttribute('aria-pressed',tab==='board');if(tab==='log')return drawLog();
  const o=order(),h=o[0]?.st<3?o.shift():null;
- $('hero').innerHTML=h?`<article class="hang${h.ins?' alert':''}"><div><p class="say">${t(h.ins?'ins':'s'+h.st)}</p><div class="no"><bdi>${e(h.unit)}</bdi></div></div><div style="display:grid;gap:16px">${facts(h).replace(h.ins?`<span class="bad">${t('ins')}</span>`:'','')}${steps(h)}${acts(h)}</div></article>`:`<article class="hang"><div><p class="say">${t('none')}</p><p>${t('noneh')}</p></div></article>`;
+ $('hero').innerHTML=h?`<article class="hang${h.ins?' alert':''}"><span class="dot">${ic(h.ins?'ins':'s'+h.st)}</span><div><p class="say">${t(h.ins?'ins':'s'+h.st)}</p><div class="no"><bdi>${e(h.unit)}</bdi></div></div><div style="display:grid;gap:16px">${facts(h).replace(h.ins?`<span class="bad">${ic('ins')}${t('ins')}</span>`:'','')}${steps(h)}${acts(h)}</div></article>`:`<article class="hang"><span class="dot">${ic('s3')}</span><div><p class="say">${t('none')}</p><p>${t('noneh')}</p></div></article>`;
  $('list').innerHTML=o.map(j=>`<article class="job"><div class="no"><bdi>${e(j.unit)}</bdi></div><div>${steps(j)}${facts(j)}${acts(j)}</div></article>`).join('')||`<p class="empty">${t('nor')}</p>`}
 function drawLog(){const mk=x=>{const d=new Date(x);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')},D=S.jobs.filter(j=>j.st===3).sort((a,b)=>b.s[2]-a.s[2]),ms=[...new Set([mk(Date.now()),...D.map(j=>mk(j.s[2]))])];
  if(!ms.includes(month))month=ms[0];const R=D.filter(j=>mk(j.s[2])===month),dur=j=>Math.max(1,Math.round((j.s[2]-j.s[1])/MIN)),c={};R.forEach(j=>c[j.unit]=(c[j.unit]||0)+1);
@@ -182,10 +203,10 @@ function drawLog(){const mk=x=>{const d=new Date(x);return d.getFullYear()+'-'+S
  $('log').innerHTML=`<div class="log"><label for="mon">${t('month')}</label><select id="mon">${ms.map(m=>`<option value="${m}" ${m===month?'selected':''}>${e(new Date(m+'-15T12:00').toLocaleDateString(loc(),{month:'long',year:'numeric'}))}</option>`).join('')}</select><p style="margin-top:14px"><strong>${R.length}</strong> ${t('cnt')}</p>${R.length?`<p>${t('avg',{n:Math.round(R.reduce((a,j)=>a+dur(j),0)/R.length)})}</p>`:''}</div>`+
  (R.length?`<div class="bar"><h2>${t('per')}</h2></div>${U.map(([u,n])=>`<div class="u"><bdi>${e(u)}</bdi><span><i style="width:${n/mx*100}%"></i></span><span>${n}</span></div>`).join('')}<div class="bar"><h2>${t('hist')}</h2></div>${R.map(j=>`<div class="row"><b><bdi>${e(j.unit)}</bdi></b><span>${e(df(j.s[2]))} <bdi>${e(tf(j.s[2]))}</bdi></span><span>${t('min',{n:dur(j)})}</span><span>${e(nm(j.w))}</span><span>${t('by',{x:e(nm(j.by))})}</span>${j.insN?`<span class="bad">${t('insn')}</span>`:''}</div>`).join('')}`:`<p class="empty">${t('nolog')}</p>`)}
 function toast(m,undo){clearTimeout(tm);back=undo||null;$('toast').firstElementChild.textContent=m;$('toast').lastElementChild.hidden=!undo;$('toast').hidden=false;tm=setTimeout(()=>$('toast').hidden=true,7000)}
-const commit=(m,fn)=>{const old=JSON.stringify(S.jobs);fn();save();draw();toast(m,old)};
+const commit=(m,fn)=>{const old=JSON.stringify([S.jobs,S.ev]);fn();save();draw();toast(m,old)};
 // الكيبورد في الآيفون قد يترك الصفحة مزاحة للأعلى بعد إغلاقه
 const fix=()=>{if(!document.querySelector('dialog[open]'))scrollTo(0,0)};
-['dlg','nm'].forEach(i=>$(i).addEventListener('close',()=>{fix();setTimeout(fix,350)}));
+['dlg','nm','nt'].forEach(i=>$(i).addEventListener('close',()=>{fix();setTimeout(fix,350)}));
 visualViewport?.addEventListener('resize',fix);
 const tms=()=>{const p=$('f-out').parentNode;p.dataset.ph=t('pick');p.classList.toggle('none',!$('f-out').value)};
 function form(j){editId=j?.id??null;$('dlg-h').textContent=j?t('edt')+' '+j.unit:t('newt');$('f').reset();$('f-err').hidden=true;
@@ -197,21 +218,21 @@ $('f').addEventListener('submit',v=>{v.preventDefault();const err=k=>{$('f-err')
  const j=S.jobs.find(x=>x.id===editId),unit=$('f-unit').value.trim().toUpperCase().replace(/\s+/g,''),now=$('f-now').checked,o=$('f-out').value,fixed=j&&j.st>0;
  if(!unit)return err('eu');if(!j&&S.jobs.some(x=>x.unit===unit&&x.st<3))return err('dup');if(!fixed&&!now&&!o)return err('eo');
  const out=fixed?j.out:now?Date.now():at(plus(d0(Date.now()),+$('f-day').value),o);
- const note=$('f-note').value.trim(),ur=$('f-ur').checked;$('dlg').close();
- commit(t(j?'saved':'added'),()=>{const x=j||{id:S.id++,unit,by:S.me,st:0,w:null,s:[]};if(x.ins&&(now||hm(out)!==hm(x.out)||d0(out)!==d0(x.out)))x.ins=null;Object.assign(x,{out,note,ur});if(now&&!fixed){x.st=1;x.s=[Date.now()]}if(!j)S.jobs.push(x)})});
+ const txt=$('f-note').value.trim(),ur=$('f-ur').checked;$('dlg').close();
+ commit(t(j?'saved':'added'),()=>{const x=j||{id:S.id++,unit,by:S.me,st:0,w:null,s:[]};const moved=j&&!fixed&&!now&&(hm(out)!==hm(x.out)||d0(out)!==d0(x.out)),hot=ur&&!x.ur;if(now||moved)x.ins=null;Object.assign(x,{out,note:txt,ur});if(!fixed&&now)note('left',x,'w');else if(!j)note(ur?'newu':'new',x,'w');else if(moved)note('time',x,'w');if(hot&&(j||now))note('ur',x,'w');if(now&&!fixed){x.st=1;x.s=[Date.now()]}if(!j)S.jobs.push(x)})});
 $('f-now').addEventListener('change',()=>$('f-when').hidden=$('f-now').checked);
 ['input','change'].forEach(v=>$('f-out').addEventListener(v,tms));
 $('f-x').addEventListener('click',()=>$('dlg').close());
-$('f-del').addEventListener('click',()=>{$('dlg').close();commit(t('deld'),()=>S.jobs=S.jobs.filter(x=>x.id!==editId))});
+$('f-del').addEventListener('click',()=>{$('dlg').close();commit(t('deld'),()=>{note('del',S.jobs.find(x=>x.id===editId),'w');S.jobs=S.jobs.filter(x=>x.id!==editId)})});
 $('add').addEventListener('click',()=>form());
 $('board').addEventListener('click',v=>{const g=v.target.closest('[data-go]'),d=v.target.closest('[data-ed]');
  if(d)return form(S.jobs.find(x=>x.id===+d.dataset.ed));const c=v.target.closest('[data-ct]'),n=v.target.closest('[data-ins]');
- const q=v.target.closest('[data-ur]');if(q){const j=S.jobs.find(x=>x.id===+q.dataset.ur);return commit(j.unit+' · '+t(j.ur?'urn':'ur'),()=>j.ur=!j.ur)}
- if(c){const j=S.jobs.find(x=>x.id===+c.dataset.ct);return commit(j.unit+' · '+t('ctd',{x:nm(S.me)}),()=>j.ins.ct=S.me)}
- if(n){const j=S.jobs.find(x=>x.id===+n.dataset.ins);return commit(t('insm',{u:j.unit}),()=>{j.st=0;j.s=[];j.w=null;j.insN=(j.insN||0)+1;j.ins={by:S.me,at:Date.now(),ct:null}})}
+ const q=v.target.closest('[data-ur]');if(q){const j=S.jobs.find(x=>x.id===+q.dataset.ur);return commit(j.unit+' · '+t(j.ur?'urn':'ur'),()=>{j.ur=!j.ur;if(j.ur)note('ur',j,'w')})}
+ if(c){const j=S.jobs.find(x=>x.id===+c.dataset.ct);return commit(j.unit+' · '+t('ctd',{x:nm(S.me)}),()=>{j.ins.ct=S.me;note('ct',j,'a')})}
+ if(n){const j=S.jobs.find(x=>x.id===+n.dataset.ins);return commit(t('insm',{u:j.unit}),()=>{j.st=0;j.s=[];j.w=null;j.insN=(j.insN||0)+1;j.ins={by:S.me,at:Date.now(),ct:null};note('ins',j,'m')})}
  if(!g)return;const j=S.jobs.find(x=>x.id===+g.dataset.go);
- commit(j.unit+' · '+t('s'+(j.st+1)),()=>{j.ins=null;j.s[j.st]=Date.now();if(j.st===1)j.w=S.me;j.st++})});
-$('toast').lastElementChild.addEventListener('click',()=>{if(back){S.jobs=JSON.parse(back);save();draw()}$('toast').hidden=true});
+ commit(j.unit+' · '+t('s'+(j.st+1)),()=>{j.ins=null;j.s[j.st]=Date.now();if(j.st===1)j.w=S.me;j.st++;note(['','left','start','done'][j.st],j,j.st===1?(wkr()?'a':'w'):'m')})});
+$('toast').lastElementChild.addEventListener('click',()=>{if(back){[S.jobs,S.ev]=JSON.parse(back);save();draw()}$('toast').hidden=true});
 $('copy').addEventListener('click',async()=>{const x=open().sort((a,b)=>a.out-b.out).map(j=>{const c=x=>new Date(x).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});return j.unit+' '+(j.ur&&j.st<3?'URGENT, ':'')+(j.ins?'GUEST STILL INSIDE, please contact the guest':[`check out ${d0(j.out)>d0(Date.now())?'tomorrow ':''}${c(j.out)}`,'guest left, ready to clean','cleaning now','check out done ✅'][j.st])}).join('\n');
  try{await navigator.clipboard.writeText(x);toast(t('copied'))}catch{toast(t('nocopy'))}});
 $('me').addEventListener('change',()=>{S.me=+$('me').value;save();draw()});
@@ -221,6 +242,10 @@ $('t-board').addEventListener('click',()=>go('board'));$('t-log').addEventListen
 $('log').addEventListener('change',v=>{if(v.target.id==='mon'){month=v.target.value;drawLog()}});
 $('reset').addEventListener('click',()=>{const {en,me,names}=S;S={...seed(),en,me,names};save();draw()});
 $('t-names').addEventListener('click',()=>{$('nbox').innerHTML=[0,1,2,3].map(i=>`<label for="n${i}">${t(i<2?'mgr':'wkr')} ${i%2+1}<input id="n${i}" maxlength="24" value="${e(S.names[i]||'')}" placeholder="${e((L()?DEN:DEF)[i])}"></label>`).join('');$('nm').showModal()});
+$('bell').addEventListener('click',()=>{const seen=S.seen[S.me]||0,m=mine().reverse();
+ $('evs').innerHTML=m.map(x=>`<li class="${x.id>seen?'new':''} ${/ins|ur|newu/.test(x.k)?'hot':''}"><span class="c">${ic(EI[x.k])}</span><div><p>${t('e_'+x.k,{u:`<bdi>${e(x.u)}</bdi>`,t:time(x.t)})}</p><small>${e(nm(x.by))}، ${time(x.at)}</small></div></li>`).join('')||`<li style="display:block">${t('notif0')}</li>`;
+ S.seen[S.me]=S.id-1;save();draw();$('nt').showModal();$('nt').scrollTop=0});
+$('nt-x').addEventListener('click',()=>$('nt').close());
 $('n-x').addEventListener('click',()=>$('nm').close());
 $('nf').addEventListener('submit',v=>{v.preventDefault();S.names=[0,1,2,3].map(i=>$('n'+i).value.trim());save();$('nm').close();draw()});
 draw();
