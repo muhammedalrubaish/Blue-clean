@@ -57,7 +57,9 @@ h2{font-size:22px;font-weight:800}
 .empty{padding:28px 0;color:var(--mut)}
 .note{font-size:14px;color:var(--mut);margin-top:22px;max-width:70ch}
 .fab{position:fixed;bottom:18px;inset-inline:16px;max-width:1048px;margin:auto;min-height:58px;font-size:18px;display:block;width:calc(100% - 32px);box-shadow:0 6px 24px #0005}
-dialog{border:0;border-radius:20px;padding:20px;width:min(480px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:hidden auto;background:var(--card);color:var(--ink)}
+dialog{border:0;border-radius:20px;padding:20px;width:min(480px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:hidden auto;overscroll-behavior:contain;background:var(--card);color:var(--ink)}
+/* تثبيت الصفحة خلف البطاقة: overflow:hidden وحده لا يكفي في سفاري الآيفون */
+body.lock{position:fixed;inset-inline:0;width:100%;overflow:hidden}
 dialog::backdrop{background:#060914c4}
 form{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-top:18px}
 form label{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;font-weight:500;line-height:1.4}
@@ -175,12 +177,15 @@ function drawLog(){const mk=x=>{const d=new Date(x);return d.getFullYear()+'-'+S
  (R.length?`<div class="bar"><h2>${t('per')}</h2></div>${U.map(([u,n])=>`<div class="u"><bdi>${e(u)}</bdi><span><i style="width:${n/mx*100}%"></i></span><span>${n}</span></div>`).join('')}<div class="bar"><h2>${t('hist')}</h2></div>${R.map(j=>`<div class="row"><b><bdi>${e(j.unit)}</bdi></b><span>${e(df(j.s[2]))} <bdi>${e(tf(j.s[2]))}</bdi></span><span>${t('min',{n:dur(j)})}</span><span>${e(nm(j.w))}</span><span>${t('by',{x:e(nm(j.by))})}</span>${j.insN?`<span class="bad">${t('insn')}</span>`:''}</div>`).join('')}`:`<p class="empty">${t('nolog')}</p>`)}
 function toast(m,undo){clearTimeout(tm);back=undo||null;$('toast').firstElementChild.textContent=m;$('toast').lastElementChild.hidden=!undo;$('toast').hidden=false;tm=setTimeout(()=>$('toast').hidden=true,7000)}
 const commit=(m,fn)=>{const old=JSON.stringify(S.jobs);fn();save();draw();toast(m,old)};
+let sy=0;
+const show=d=>{sy=scrollY;document.body.style.top=-sy+'px';document.body.classList.add('lock');d.showModal()};
+['dlg','nm'].forEach(i=>$(i).addEventListener('close',()=>{document.body.classList.remove('lock');document.body.style.top='';scrollTo({top:sy,behavior:'instant'})}));
 const tms=()=>{const p=$('f-out').parentNode;p.dataset.ph=t('pick');p.classList.toggle('none',!$('f-out').value)};
 function form(j){editId=j?.id??null;$('dlg-h').textContent=j?t('edt')+' '+j.unit:t('newt');$('f').reset();$('f-err').hidden=true;
  $('units').innerHTML=[...new Set(S.jobs.map(x=>x.unit))].sort().map(u=>`<option value="${e(u)}">`).join('');
  $('f-outbox').hidden=!!j&&j.st>0;$('f-del').hidden=!j;$('f-when').hidden=false;$('f-unit').disabled=!!j;
  if(j){$('f-unit').value=j.unit;$('f-out').value=hm(j.out);$('f-day').value=d0(j.out)>d0(Date.now())?1:0;$('f-note').value=j.note}
- tms();$('dlg').showModal()}
+ tms();show($('dlg'))}
 $('f').addEventListener('submit',v=>{v.preventDefault();const err=k=>{$('f-err').textContent=t(k);$('f-err').hidden=false};
  const j=S.jobs.find(x=>x.id===editId),unit=$('f-unit').value.trim().toUpperCase().replace(/\s+/g,''),now=$('f-now').checked,o=$('f-out').value,fixed=j&&j.st>0;
  if(!unit)return err('eu');if(!j&&S.jobs.some(x=>x.unit===unit&&x.st<3))return err('dup');if(!fixed&&!now&&!o)return err('eo');
@@ -206,7 +211,7 @@ $('lang').addEventListener('click',()=>{S.en=!S.en;save();draw()});
 $('t-board').addEventListener('click',()=>{tab='board';draw()});$('t-log').addEventListener('click',()=>{tab='log';draw()});
 $('log').addEventListener('change',v=>{if(v.target.id==='mon'){month=v.target.value;drawLog()}});
 $('reset').addEventListener('click',()=>{const {en,me,names}=S;S={...seed(),en,me,names};save();draw()});
-$('t-names').addEventListener('click',()=>{$('nbox').innerHTML=[0,1,2,3].map(i=>`<label for="n${i}">${t(i<2?'mgr':'wkr')} ${i%2+1}<input id="n${i}" maxlength="24" value="${e(S.names[i]||'')}" placeholder="${e((L()?DEN:DEF)[i])}"></label>`).join('');$('nm').showModal()});
+$('t-names').addEventListener('click',()=>{$('nbox').innerHTML=[0,1,2,3].map(i=>`<label for="n${i}">${t(i<2?'mgr':'wkr')} ${i%2+1}<input id="n${i}" maxlength="24" value="${e(S.names[i]||'')}" placeholder="${e((L()?DEN:DEF)[i])}"></label>`).join('');show($('nm'))});
 $('n-x').addEventListener('click',()=>$('nm').close());
 $('nf').addEventListener('submit',v=>{v.preventDefault();S.names=[0,1,2,3].map(i=>$('n'+i).value.trim());save();$('nm').close();draw()});
 draw();
