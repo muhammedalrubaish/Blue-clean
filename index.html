@@ -11,7 +11,11 @@
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0b1020);--ink:light-dark(#10162b,#eef1fb);--mut:light-dark(#535b75,#a9b2cf);--line:light-dark(#d9deec,#2a3354);--blue:light-dark(#1746d6,#1b3fae);--act:light-dark(#1746d6,#3d68f0);--sun:#ffd21f;--red:light-dark(#c4201a,#ff8d85);--field:light-dark(#fff,#0f1630);--card:light-dark(#fff,#18203d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 Alexandria,"Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+/* الصفحة نفسها لا تتحرك؛ الترويسة ثابتة و #sc وحده يتمرر */
+html{height:100%;overflow:hidden}
+body{margin:0;height:100%;height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);color:var(--ink);font:400 16px/1.55 Alexandria,"Segoe UI",Tahoma,sans-serif}
+#sc{flex:1;min-height:0;overflow:hidden auto;overscroll-behavior:contain;position:relative}
+#sc::before{content:"";position:absolute;top:0;inset-inline:0;height:76px;background:var(--blue)}
 [hidden]{display:none!important}
 h1,h2,p{margin:0}
 .w{max-width:1080px;margin:auto;padding-inline:16px}
@@ -21,17 +25,18 @@ select,input{width:100%;border:1.5px solid var(--line);background:var(--field);p
 :focus-visible{outline:3px solid var(--sun);outline-offset:2px;box-shadow:0 0 0 2px #10162b}
 .go{background:var(--act);color:#fff}
 .quiet{border:1.5px solid var(--line);font-weight:500}
-header{background:var(--blue);color:#fff;padding-block:18px 92px}
-.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
-h1{font-size:clamp(28px,5vw,40px);font-weight:800;line-height:1.15}
+header{flex:none;background:var(--blue);color:#fff;padding-block:12px 8px;position:relative;z-index:1}
+.top{display:flex;gap:10px;align-items:center;justify-content:space-between}
+h1{font-size:clamp(18px,5vw,32px);font-weight:800;line-height:1.2;white-space:nowrap}
 .who{display:flex;gap:8px;align-items:center}
 .who label{font-size:14px;white-space:nowrap}
+@media(max-width:759px){.who label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.who select{padding-inline:10px}.who button{padding-inline:11px}}
 .who select{background:#fff;color:#10162b;border:0;width:auto;max-width:170px}
 .who button{border:1.5px solid #ffffff99;color:#fff}
-nav{display:flex;gap:6px;margin-top:14px}
+nav{display:flex;gap:6px;margin-top:8px}
 nav button{color:#fff;border-radius:10px;font-weight:500;padding-inline:14px}
 nav button[aria-pressed=true]{background:#fff;color:#1746d6;font-weight:700}
-main.w{margin-top:-74px;padding-bottom:110px}
+main.w{position:relative;padding-top:8px;padding-bottom:110px}
 .hang{background:var(--sun);color:#10162b;border-radius:26px;padding:22px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;position:relative}
 .hang::before{content:"";width:62px;height:62px;border-radius:50%;background:var(--blue);position:absolute;top:20px;inset-inline-end:22px}
 .hang .no{font-size:clamp(76px,20vw,150px);font-weight:800;line-height:1}
@@ -59,8 +64,6 @@ h2{font-size:22px;font-weight:800}
 .note{font-size:14px;color:var(--mut);margin-top:22px;max-width:70ch}
 .fab{position:fixed;bottom:18px;inset-inline:16px;max-width:1048px;margin:auto;min-height:58px;font-size:18px;display:block;width:calc(100% - 32px);box-shadow:0 6px 24px #0005}
 dialog{border:0;border-radius:20px;padding:20px;width:min(480px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:hidden auto;overscroll-behavior:contain;background:var(--card);color:var(--ink)}
-/* تثبيت الصفحة خلف البطاقة: overflow:hidden وحده لا يكفي في سفاري الآيفون */
-body.lock{position:fixed;inset-inline:0;width:100%;overflow:hidden}
 dialog::backdrop{background:#060914c4}
 form{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-top:18px}
 form label{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;font-weight:500;line-height:1.4}
@@ -94,17 +97,17 @@ form .acts{margin-top:2px}form .acts .go{flex:1}
 </head>
 <body>
 <header><div class="w">
-<div class="top"><h1 data-t="title">تنظيف شقق السليمانية</h1>
+<div class="top"><h1 data-t="title">شقق السليمانية</h1>
 <div class="who"><label for="me" data-t="as">جرّب بصفة</label><select id="me"></select><button id="lang" type="button">EN</button></div></div>
 <nav><button type="button" id="t-board" aria-pressed="true" data-t="board">اللوحة</button><button type="button" id="t-log" aria-pressed="false" data-t="log">السجل</button><button type="button" id="t-names" data-t="names">الأسماء</button></nav>
 </div></header>
-<main class="w">
+<div id="sc"><main class="w">
 <section id="board"><div id="hero"></div>
 <div class="bar"><h2 data-t="rest">باقي الشقق</h2><button type="button" class="quiet" id="copy" data-t="copy">انسخ الملخص للواتساب</button></div>
 <div id="list"></div></section>
 <section id="log" hidden></section>
 <p class="note"><span data-t="demo">نموذج للتجربة: الشقق والأوقات المعروضة أمثلة، وما تغيّره يُحفظ على جهازك فقط ولا يصل لغيرك.</span> <button type="button" class="quiet" id="reset" data-t="reset">أعد الأمثلة</button></p>
-</main>
+</main></div>
 <button type="button" class="go fab" id="add" data-t="add">طلب تنظيف جديد</button>
 <div id="toast" role="status" hidden><span></span><button type="button" data-t="undo">تراجع</button></div>
 <dialog id="dlg" aria-labelledby="dlg-h"><h2 id="dlg-h"></h2><form id="f" novalidate>
@@ -120,7 +123,7 @@ form .acts{margin-top:2px}form .acts .go{flex:1}
 <script>
 {
 const $=i=>document.getElementById(i),MIN=6e4,KEY='turnover-v1';
-const T={title:['تنظيف شقق السليمانية','Sulaymaniyah cleaning'],as:['جرّب بصفة','Try as'],board:['اللوحة','Board'],log:['السجل','Log'],names:['الأسماء','Names'],rest:['باقي الشقق','Other units'],copy:['انسخ الملخص للواتساب','Copy summary for WhatsApp'],
+const T={title:['شقق السليمانية','Sulaymaniyah'],as:['جرّب بصفة','Try as'],board:['اللوحة','Board'],log:['السجل','Log'],names:['الأسماء','Names'],rest:['باقي الشقق','Other units'],copy:['انسخ الملخص للواتساب','Copy summary for WhatsApp'],
 demo:['نموذج للتجربة: الشقق والأوقات المعروضة أمثلة، وما تغيّره يُحفظ على جهازك فقط ولا يصل لغيرك.','Trial version: units and times shown are samples. Changes stay on your device and reach nobody else.'],reset:['أعد الأمثلة','Reset samples'],add:['طلب تنظيف جديد','New cleaning request'],undo:['تراجع','Undo'],unit:['رقم الشقة','Unit number'],leftnow:['الضيف خرج الآن','Guest has left now'],pick:['اختر الوقت','Pick a time'],day:['يوم الخروج','Checkout day'],today:['اليوم','Today'],tmrw:['غداً','Tomorrow'],latest:['آخر موعد للخروج','Latest checkout time'],
 hint:['إذا كان الوقت غير مؤكد (12 أو 1) اكتب الأخير، ثم اضغط «خرج الضيف» إن خرج قبله.','If unsure (12 or 1), enter the later one, then press "Guest left" if they leave earlier.'],notel:['ملاحظة (اختياري)','Note (optional)'],save:['حفظ','Save'],close:['إغلاق','Close'],del:['إلغاء الطلب','Cancel request'],
 s0:['بانتظار الخروج','Waiting'],s1:['خرج الضيف','Guest left'],s2:['جاري التنظيف','Cleaning'],s3:['تم','Done'],
@@ -180,15 +183,16 @@ function drawLog(){const mk=x=>{const d=new Date(x);return d.getFullYear()+'-'+S
  (R.length?`<div class="bar"><h2>${t('per')}</h2></div>${U.map(([u,n])=>`<div class="u"><bdi>${e(u)}</bdi><span><i style="width:${n/mx*100}%"></i></span><span>${n}</span></div>`).join('')}<div class="bar"><h2>${t('hist')}</h2></div>${R.map(j=>`<div class="row"><b><bdi>${e(j.unit)}</bdi></b><span>${e(df(j.s[2]))} <bdi>${e(tf(j.s[2]))}</bdi></span><span>${t('min',{n:dur(j)})}</span><span>${e(nm(j.w))}</span><span>${t('by',{x:e(nm(j.by))})}</span>${j.insN?`<span class="bad">${t('insn')}</span>`:''}</div>`).join('')}`:`<p class="empty">${t('nolog')}</p>`)}
 function toast(m,undo){clearTimeout(tm);back=undo||null;$('toast').firstElementChild.textContent=m;$('toast').lastElementChild.hidden=!undo;$('toast').hidden=false;tm=setTimeout(()=>$('toast').hidden=true,7000)}
 const commit=(m,fn)=>{const old=JSON.stringify(S.jobs);fn();save();draw();toast(m,old)};
-let sy=0;
-const show=d=>{sy=scrollY;document.body.style.top=-sy+'px';document.body.classList.add('lock');d.showModal()};
-['dlg','nm'].forEach(i=>$(i).addEventListener('close',()=>{document.body.classList.remove('lock');document.body.style.top='';scrollTo({top:sy,behavior:'instant'})}));
+// الكيبورد في الآيفون قد يترك الصفحة مزاحة للأعلى بعد إغلاقه
+const fix=()=>{if(!document.querySelector('dialog[open]'))scrollTo(0,0)};
+['dlg','nm'].forEach(i=>$(i).addEventListener('close',()=>{fix();setTimeout(fix,350)}));
+visualViewport?.addEventListener('resize',fix);
 const tms=()=>{const p=$('f-out').parentNode;p.dataset.ph=t('pick');p.classList.toggle('none',!$('f-out').value)};
 function form(j){editId=j?.id??null;$('dlg-h').textContent=j?t('edt')+' '+j.unit:t('newt');$('f').reset();$('f-err').hidden=true;
  $('units').innerHTML=[...new Set(S.jobs.map(x=>x.unit))].sort().map(u=>`<option value="${e(u)}">`).join('');
  $('f-outbox').hidden=!!j&&j.st>0;$('f-del').hidden=!j;$('f-when').hidden=false;$('f-unit').disabled=!!j;
  if(j){$('f-unit').value=j.unit;$('f-out').value=hm(j.out);$('f-day').value=d0(j.out)>d0(Date.now())?1:0;$('f-note').value=j.note;$('f-ur').checked=!!j.ur}
- tms();show($('dlg'))}
+ tms();$('dlg').showModal()}
 $('f').addEventListener('submit',v=>{v.preventDefault();const err=k=>{$('f-err').textContent=t(k);$('f-err').hidden=false};
  const j=S.jobs.find(x=>x.id===editId),unit=$('f-unit').value.trim().toUpperCase().replace(/\s+/g,''),now=$('f-now').checked,o=$('f-out').value,fixed=j&&j.st>0;
  if(!unit)return err('eu');if(!j&&S.jobs.some(x=>x.unit===unit&&x.st<3))return err('dup');if(!fixed&&!now&&!o)return err('eo');
@@ -212,10 +216,11 @@ $('copy').addEventListener('click',async()=>{const x=open().sort((a,b)=>a.out-b.
  try{await navigator.clipboard.writeText(x);toast(t('copied'))}catch{toast(t('nocopy'))}});
 $('me').addEventListener('change',()=>{S.me=+$('me').value;save();draw()});
 $('lang').addEventListener('click',()=>{S.en=!S.en;save();draw()});
-$('t-board').addEventListener('click',()=>{tab='board';draw()});$('t-log').addEventListener('click',()=>{tab='log';draw()});
+const go=x=>{tab=x;draw();$('sc').scrollTop=0};
+$('t-board').addEventListener('click',()=>go('board'));$('t-log').addEventListener('click',()=>go('log'));
 $('log').addEventListener('change',v=>{if(v.target.id==='mon'){month=v.target.value;drawLog()}});
 $('reset').addEventListener('click',()=>{const {en,me,names}=S;S={...seed(),en,me,names};save();draw()});
-$('t-names').addEventListener('click',()=>{$('nbox').innerHTML=[0,1,2,3].map(i=>`<label for="n${i}">${t(i<2?'mgr':'wkr')} ${i%2+1}<input id="n${i}" maxlength="24" value="${e(S.names[i]||'')}" placeholder="${e((L()?DEN:DEF)[i])}"></label>`).join('');show($('nm'))});
+$('t-names').addEventListener('click',()=>{$('nbox').innerHTML=[0,1,2,3].map(i=>`<label for="n${i}">${t(i<2?'mgr':'wkr')} ${i%2+1}<input id="n${i}" maxlength="24" value="${e(S.names[i]||'')}" placeholder="${e((L()?DEN:DEF)[i])}"></label>`).join('');$('nm').showModal()});
 $('n-x').addEventListener('click',()=>$('nm').close());
 $('nf').addEventListener('submit',v=>{v.preventDefault();S.names=[0,1,2,3].map(i=>$('n'+i).value.trim());save();$('nm').close();draw()});
 draw();
