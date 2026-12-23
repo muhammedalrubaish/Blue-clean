@@ -109,21 +109,20 @@ form .acts{margin-top:2px}form .acts .go{flex:1}
 <div id="f-outbox"><label class="chk"><input type="checkbox" id="f-now"><span data-t="leftnow">الضيف خرج الآن</span></label>
 <div id="f-when"><div class="two"><label><span data-t="day">يوم الخروج</span><select id="f-day"><option value="0" data-t="today">اليوم</option><option value="1" data-t="tmrw">غداً</option></select></label><label><span data-t="latest">آخر موعد للخروج</span><span class="tm none"><input type="time" id="f-out"></span></label></div>
 <small data-t="hint">إذا كان الوقت غير مؤكد (12 أو 1) اكتب الأخير، ثم اضغط «خرج الضيف» إن خرج قبله.</small></div></div>
-<label><span data-t="next">دخول الضيف التالي (إن عُرف)</span><span class="tm none"><input type="time" id="f-next"></span><small data-t="nexth">يرفع أولوية الشقة وينبّه إذا ضاق الوقت. يمكن تعديله لاحقاً.</small></label>
 <label><span data-t="notel">ملاحظة (اختياري)</span><input id="f-note" maxlength="120"></label>
 <p class="bad" id="f-err" role="alert" hidden></p>
 <div class="acts"><button class="go" data-t="save">حفظ</button><button type="button" class="quiet" id="f-x" data-t="close">إغلاق</button><button type="button" class="bad" id="f-del" data-t="del">إلغاء الطلب</button></div></form></dialog>
 <dialog id="nm" aria-labelledby="nm-h"><h2 id="nm-h" data-t="names">الأسماء</h2><form id="nf"><div id="nbox" style="display:grid;gap:12px"></div><div class="acts"><button class="go" data-t="save">حفظ</button><button type="button" class="quiet" id="n-x" data-t="close">إغلاق</button></div></form></dialog>
 <script>
 {
-const $=i=>document.getElementById(i),MIN=6e4,DAY=864e5,TYP=40,KEY='turnover-v1';
+const $=i=>document.getElementById(i),MIN=6e4,KEY='turnover-v1';
 const T={title:['تنظيف شقق السليمانية','Sulaymaniyah cleaning'],as:['جرّب بصفة','Try as'],board:['اللوحة','Board'],log:['السجل','Log'],names:['الأسماء','Names'],rest:['باقي الشقق','Other units'],copy:['انسخ الملخص للواتساب','Copy summary for WhatsApp'],
 demo:['نموذج للتجربة: الشقق والأوقات المعروضة أمثلة، وما تغيّره يُحفظ على جهازك فقط ولا يصل لغيرك.','Trial version: units and times shown are samples. Changes stay on your device and reach nobody else.'],reset:['أعد الأمثلة','Reset samples'],add:['طلب تنظيف جديد','New cleaning request'],undo:['تراجع','Undo'],unit:['رقم الشقة','Unit number'],leftnow:['الضيف خرج الآن','Guest has left now'],pick:['اختر الوقت','Pick a time'],day:['يوم الخروج','Checkout day'],today:['اليوم','Today'],tmrw:['غداً','Tomorrow'],latest:['آخر موعد للخروج','Latest checkout time'],
-hint:['إذا كان الوقت غير مؤكد (12 أو 1) اكتب الأخير، ثم اضغط «خرج الضيف» إن خرج قبله.','If unsure (12 or 1), enter the later one, then press "Guest left" if they leave earlier.'],next:['دخول الضيف التالي (إن عُرف)','Next guest arrives (if known)'],nexth:['يرفع أولوية الشقة وينبّه إذا ضاق الوقت. يمكن تعديله لاحقاً.','Raises priority and warns when time is short. You can change it later.'],notel:['ملاحظة (اختياري)','Note (optional)'],save:['حفظ','Save'],close:['إغلاق','Close'],del:['إلغاء الطلب','Cancel request'],
+hint:['إذا كان الوقت غير مؤكد (12 أو 1) اكتب الأخير، ثم اضغط «خرج الضيف» إن خرج قبله.','If unsure (12 or 1), enter the later one, then press "Guest left" if they leave earlier.'],notel:['ملاحظة (اختياري)','Note (optional)'],save:['حفظ','Save'],close:['إغلاق','Close'],del:['إلغاء الطلب','Cancel request'],
 s0:['بانتظار الخروج','Waiting'],s1:['خرج الضيف','Guest left'],s2:['جاري التنظيف','Cleaning'],s3:['تم','Done'],
 a0:['خرج الضيف','Guest left'],a1:['ابدأ التنظيف','Start cleaning'],a2:['تم التنظيف','Cleaning done'],edit:['تعديل','Edit'],
 ins:['الضيف ما زال بالداخل','Guest still inside'],insb:['أبلغ {x} الساعة {t}','Reported by {x} at {t}'],ct:['سأتواصل مع الضيف','I will contact the guest'],ctd:['{x} يتواصل مع الضيف','{x} is contacting the guest'],noct:['لم يتواصل أحد مع الضيف بعد','Nobody has contacted the guest yet'],newo:['حدد وقت خروج جديد','Set new checkout time'],insm:['ظهر التنبيه للمسؤولين: {u}','Alert shown to managers: {u}'],insn:['كان الضيف بالداخل عند الوصول','Guest was inside on arrival'],
-late:['تأخر الخروج {n} دقيقة','Checkout {n} min late'],risk:['قد لا تجهز قبل الضيف التالي','May not be ready for next guest'],nx:['الضيف التالي {t}','Next guest {t}'],by:['طلبها {x}','Requested by {x}'],wk:['العامل: {x}','Cleaner: {x}'],
+late:['تأخر الخروج {n} دقيقة','Checkout {n} min late'],by:['طلبها {x}','Requested by {x}'],wk:['العامل: {x}','Cleaner: {x}'],
 none:['لا توجد طلبات مفتوحة','No open requests'],noneh:['أضف طلباً ليظهر هنا مباشرة.','Add a request and it appears here.'],nor:['لا توجد شقق أخرى اليوم.','No other units today.'],
 eu:['اكتب رقم الشقة.','Enter the unit number.'],eo:['حدد وقت الخروج، أو علّم أن الضيف خرج.','Set the checkout time, or tick that the guest has left.'],dup:['لهذه الشقة طلب مفتوح. عدّله بدل إضافة طلب ثانٍ.','This unit already has an open request. Edit that one instead.'],
 newt:['طلب تنظيف جديد','New cleaning request'],edt:['تعديل طلب','Edit request'],copied:['نُسخ الملخص','Summary copied'],nocopy:['تعذر النسخ على هذا المتصفح','Copy failed in this browser'],added:['أُضيف الطلب','Request added'],saved:['حُفظ التعديل','Saved'],deld:['أُلغي الطلب','Request cancelled'],
@@ -142,22 +141,20 @@ const hm=x=>{const d=new Date(x);return String(d.getHours()).padStart(2,'0')+':'
 const at=(day,v)=>{const d=new Date(day),[h,m]=v.split(':');d.setHours(+h,+m,0,0);return+d};
 const plus=(day,n)=>{const d=new Date(day);d.setDate(d.getDate()+n);return+d};
 function seed(){const n=Date.now(),r=m=>Math.round((n+m*MIN)/(15*MIN))*15*MIN,a=m=>n+m*MIN;let id=1;
- const J=(unit,by,out,next,st,w,s=[],note='')=>({id:id++,unit,by,out,next,st,w,s,note});
- const jobs=[J('B07',1,r(-20),r(35),0,null),J('B12',0,r(55),null,0,null),J('B36',1,r(-15),r(150),1,null,[a(-8)]),J('B24',0,r(-30),null,2,2,[a(-24),a(-18)]),J('B28',0,r(-110),null,3,3,[a(-108),a(-101),a(-66)])];
- [['B24',1,36,2],['B28',1,34,2],['B24',2,36,3],['B28',2,39,2],['B12',3,41,3],['B36',4,33,2],['B07',5,38,3],['B24',6,35,2],['B12',8,42,2]].forEach(([u,d,m,w],i)=>{const o=at(plus(d0(n),-d),i%2?'13:00':'12:00');jobs.push(J(u,i%2,o,null,3,w,[o,o+4*MIN,o+(4+m)*MIN]))});
+ const J=(unit,by,out,st,w,s=[],note='')=>({id:id++,unit,by,out,st,w,s,note});
+ const jobs=[J('B07',1,r(-20),0,null),J('B12',0,r(55),0,null),J('B36',1,r(-15),1,null,[a(-8)]),J('B24',0,r(-30),2,2,[a(-24),a(-18)]),J('B28',0,r(-110),3,3,[a(-108),a(-101),a(-66)])];
+ [['B24',1,36,2],['B28',1,34,2],['B24',2,36,3],['B28',2,39,2],['B12',3,41,3],['B36',4,33,2],['B07',5,38,3],['B24',6,35,2],['B12',8,42,2]].forEach(([u,d,m,w],i)=>{const o=at(plus(d0(n),-d),i%2?'13:00':'12:00');jobs.push(J(u,i%2,o,3,w,[o,o+4*MIN,o+(4+m)*MIN]))});
  return{jobs,names:[],me:0,en:false,id}}
 try{S=JSON.parse(localStorage.getItem(KEY))}catch{}
 if(!S?.jobs)S=seed();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const open=()=>S.jobs.filter(j=>j.st<3||d0(j.s[2])===d0(Date.now()));
-const need=j=>j.st===2?Math.max(5,TYP-(Date.now()-j.s[1])/MIN):TYP;
-const risk=j=>j.next&&j.st<3&&Math.max(Date.now(),j.st?0:j.out)+need(j)*MIN>j.next;
 const lateBy=j=>j.st===0?Math.floor((Date.now()-j.out)/MIN):0;
 function order(){const rank=j=>j.st===3?9:j.ins?(wkr()?1.5:-1):wkr()?(j.st===2?(j.w===S.me?0:3):j.st===1?1:2):j.st;
- return open().sort((a,b)=>rank(a)-rank(b)||(a.st===0?a.out-b.out:(a.next||9e15)-(b.next||9e15)||(a.s[0]||0)-(b.s[0]||0)))}
+ return open().sort((a,b)=>rank(a)-rank(b)||(a.st===0?a.out-b.out:(a.s[0]||0)-(b.s[0]||0)))}
 const steps=j=>`<ol class="steps">${[0,1,2,3].map(i=>`<li class="${i<=j.st?'on':''}"><b>${t('s'+i)}</b>${i?time(j.s[i-1]):time(j.out)}</li>`).join('')}</ol>`;
-const facts=j=>{const f=[],l=lateBy(j);if(j.ins){f.push(`<span class="bad">${t('ins')}</span>`,`<span>${t('insb',{x:e(nm(j.ins.by)),t:time(j.ins.at)})}</span>`,j.ins.ct!=null?`<span>${t('ctd',{x:e(nm(j.ins.ct))})}</span>`:`<span class="bad">${t('noct')}</span>`)}if(l>0)f.push(`<span class="bad">${t('late',{n:l})}</span>`);if(risk(j))f.push(`<span class="bad">${t('risk')}</span>`);
- if(j.next&&j.st<3)f.push(`<span>${t('nx',{t:time(j.next)})}</span>`);f.push(`<span>${t('by',{x:e(nm(j.by))})}</span>`);if(j.w!=null)f.push(`<span>${t('wk',{x:e(nm(j.w))})}</span>`);if(j.note)f.push(`<span><bdi>${e(j.note)}</bdi></span>`);return`<div class="facts">${f.join('')}</div>`};
+const facts=j=>{const f=[],l=lateBy(j);if(j.ins){f.push(`<span class="bad">${t('ins')}</span>`,`<span>${t('insb',{x:e(nm(j.ins.by)),t:time(j.ins.at)})}</span>`,j.ins.ct!=null?`<span>${t('ctd',{x:e(nm(j.ins.ct))})}</span>`:`<span class="bad">${t('noct')}</span>`)}if(l>0)f.push(`<span class="bad">${t('late',{n:l})}</span>`);
+ f.push(`<span>${t('by',{x:e(nm(j.by))})}</span>`);if(j.w!=null)f.push(`<span>${t('wk',{x:e(nm(j.w))})}</span>`);if(j.note)f.push(`<span><bdi>${e(j.note)}</bdi></span>`);return`<div class="facts">${f.join('')}</div>`};
 const can=j=>j.st===0||(wkr()&&(j.st===1||(j.st===2&&j.w===S.me)));
 const canIns=j=>wkr()&&!j.ins&&(j.st===1||(j.st===0&&Date.now()>=j.out)||(j.st===2&&j.w===S.me));
 const acts=j=>{const free=j.ins&&j.ins.ct==null&&!wkr(),b=(free?`<button type="button" class="go" data-ct="${j.id}">${t('ct')}</button>`:'')+(can(j)?`<button type="button" class="${free?'quiet':'go'}" data-go="${j.id}">${t('a'+j.st)}</button>`:'')+(canIns(j)?`<button type="button" class="warn" data-ins="${j.id}">${t('ins')}</button>`:'')+(j.st<3&&!wkr()?`<button type="button" class="quiet" data-ed="${j.id}">${t(j.ins?'newo':'edit')}</button>`:'');return b?`<div class="acts">${b}</div>`:''};
@@ -178,21 +175,20 @@ function drawLog(){const mk=x=>{const d=new Date(x);return d.getFullYear()+'-'+S
  (R.length?`<div class="bar"><h2>${t('per')}</h2></div>${U.map(([u,n])=>`<div class="u"><bdi>${e(u)}</bdi><span><i style="width:${n/mx*100}%"></i></span><span>${n}</span></div>`).join('')}<div class="bar"><h2>${t('hist')}</h2></div>${R.map(j=>`<div class="row"><b><bdi>${e(j.unit)}</bdi></b><span>${e(df(j.s[2]))} <bdi>${e(tf(j.s[2]))}</bdi></span><span>${t('min',{n:dur(j)})}</span><span>${e(nm(j.w))}</span><span>${t('by',{x:e(nm(j.by))})}</span>${j.insN?`<span class="bad">${t('insn')}</span>`:''}</div>`).join('')}`:`<p class="empty">${t('nolog')}</p>`)}
 function toast(m,undo){clearTimeout(tm);back=undo||null;$('toast').firstElementChild.textContent=m;$('toast').lastElementChild.hidden=!undo;$('toast').hidden=false;tm=setTimeout(()=>$('toast').hidden=true,7000)}
 const commit=(m,fn)=>{const old=JSON.stringify(S.jobs);fn();save();draw();toast(m,old)};
-const tms=()=>['f-out','f-next'].forEach(i=>{const p=$(i).parentNode;p.dataset.ph=t('pick');p.classList.toggle('none',!$(i).value)});
+const tms=()=>{const p=$('f-out').parentNode;p.dataset.ph=t('pick');p.classList.toggle('none',!$('f-out').value)};
 function form(j){editId=j?.id??null;$('dlg-h').textContent=j?t('edt')+' '+j.unit:t('newt');$('f').reset();$('f-err').hidden=true;
  $('units').innerHTML=[...new Set(S.jobs.map(x=>x.unit))].sort().map(u=>`<option value="${e(u)}">`).join('');
  $('f-outbox').hidden=!!j&&j.st>0;$('f-del').hidden=!j;$('f-when').hidden=false;$('f-unit').disabled=!!j;
- if(j){$('f-unit').value=j.unit;$('f-out').value=hm(j.out);$('f-day').value=d0(j.out)>d0(Date.now())?1:0;$('f-next').value=j.next?hm(j.next):'';$('f-note').value=j.note}
+ if(j){$('f-unit').value=j.unit;$('f-out').value=hm(j.out);$('f-day').value=d0(j.out)>d0(Date.now())?1:0;$('f-note').value=j.note}
  tms();$('dlg').showModal()}
 $('f').addEventListener('submit',v=>{v.preventDefault();const err=k=>{$('f-err').textContent=t(k);$('f-err').hidden=false};
  const j=S.jobs.find(x=>x.id===editId),unit=$('f-unit').value.trim().toUpperCase().replace(/\s+/g,''),now=$('f-now').checked,o=$('f-out').value,fixed=j&&j.st>0;
  if(!unit)return err('eu');if(!j&&S.jobs.some(x=>x.unit===unit&&x.st<3))return err('dup');if(!fixed&&!now&&!o)return err('eo');
- const out=fixed?j.out:now?Date.now():at(plus(d0(Date.now()),+$('f-day').value),o);let next=null;
- if($('f-next').value){next=at(d0(out),$('f-next').value);if(next<=out)next=plus(next,1)}
+ const out=fixed?j.out:now?Date.now():at(plus(d0(Date.now()),+$('f-day').value),o);
  const note=$('f-note').value.trim();$('dlg').close();
- commit(t(j?'saved':'added'),()=>{const x=j||{id:S.id++,unit,by:S.me,st:0,w:null,s:[]};if(x.ins&&(now||hm(out)!==hm(x.out)||d0(out)!==d0(x.out)))x.ins=null;Object.assign(x,{out,next,note});if(now&&!fixed){x.st=1;x.s=[Date.now()]}if(!j)S.jobs.push(x)})});
+ commit(t(j?'saved':'added'),()=>{const x=j||{id:S.id++,unit,by:S.me,st:0,w:null,s:[]};if(x.ins&&(now||hm(out)!==hm(x.out)||d0(out)!==d0(x.out)))x.ins=null;Object.assign(x,{out,note});if(now&&!fixed){x.st=1;x.s=[Date.now()]}if(!j)S.jobs.push(x)})});
 $('f-now').addEventListener('change',()=>$('f-when').hidden=$('f-now').checked);
-['f-out','f-next'].forEach(i=>['input','change'].forEach(v=>$(i).addEventListener(v,tms)));
+['input','change'].forEach(v=>$('f-out').addEventListener(v,tms));
 $('f-x').addEventListener('click',()=>$('dlg').close());
 $('f-del').addEventListener('click',()=>{$('dlg').close();commit(t('deld'),()=>S.jobs=S.jobs.filter(x=>x.id!==editId))});
 $('add').addEventListener('click',()=>form());
@@ -203,7 +199,7 @@ $('board').addEventListener('click',v=>{const g=v.target.closest('[data-go]'),d=
  if(!g)return;const j=S.jobs.find(x=>x.id===+g.dataset.go);
  commit(j.unit+' · '+t('s'+(j.st+1)),()=>{j.ins=null;j.s[j.st]=Date.now();if(j.st===1)j.w=S.me;j.st++})});
 $('toast').lastElementChild.addEventListener('click',()=>{if(back){S.jobs=JSON.parse(back);save();draw()}$('toast').hidden=true});
-$('copy').addEventListener('click',async()=>{const x=open().sort((a,b)=>a.out-b.out).map(j=>{const c=x=>new Date(x).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});return j.unit+' '+(j.ins?'GUEST STILL INSIDE, please contact the guest':[`check out ${d0(j.out)>d0(Date.now())?'tomorrow ':''}${c(j.out)}`,'guest left, ready to clean','cleaning now','check out done ✅'][j.st])+(j.next&&j.st<3?` (next guest ${c(j.next)})`:'')}).join('\n');
+$('copy').addEventListener('click',async()=>{const x=open().sort((a,b)=>a.out-b.out).map(j=>{const c=x=>new Date(x).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});return j.unit+' '+(j.ins?'GUEST STILL INSIDE, please contact the guest':[`check out ${d0(j.out)>d0(Date.now())?'tomorrow ':''}${c(j.out)}`,'guest left, ready to clean','cleaning now','check out done ✅'][j.st])}).join('\n');
  try{await navigator.clipboard.writeText(x);toast(t('copied'))}catch{toast(t('nocopy'))}});
 $('me').addEventListener('change',()=>{S.me=+$('me').value;save();draw()});
 $('lang').addEventListener('click',()=>{S.en=!S.en;save();draw()});
