@@ -44,6 +44,7 @@ main.w{margin-top:-74px;padding-bottom:110px}
 .warn{border:2px solid var(--red);color:var(--red)}.hang .warn{border-color:currentColor;color:inherit;width:100%;min-height:52px}
 .facts{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px}
 .bad{color:var(--red);font-weight:700}
+.ur{background:#b81c16;color:#fff;border-radius:7px;padding:1px 10px;font-weight:700}.hang.alert .ur{background:#fff;color:#b81c16}
 .steps{--on:var(--act);--off:var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;list-style:none;margin:0;padding:0;font-size:13px;line-height:1.35}
 .steps li{border-top:6px solid var(--off);padding-top:6px;color:var(--mut)}
 .steps .on{border-color:var(--on);color:inherit}
@@ -111,6 +112,7 @@ form .acts{margin-top:2px}form .acts .go{flex:1}
 <div id="f-outbox"><label class="chk"><input type="checkbox" id="f-now"><span data-t="leftnow">الضيف خرج الآن</span></label>
 <div id="f-when"><div class="two"><label><span data-t="day">يوم الخروج</span><select id="f-day"><option value="0" data-t="today">اليوم</option><option value="1" data-t="tmrw">غداً</option></select></label><label><span data-t="latest">آخر موعد للخروج</span><span class="tm none"><input type="time" id="f-out"></span></label></div>
 <small data-t="hint">إذا كان الوقت غير مؤكد (12 أو 1) اكتب الأخير، ثم اضغط «خرج الضيف» إن خرج قبله.</small></div></div>
+<label class="chk"><input type="checkbox" id="f-ur"><span data-t="urf">مستعجل: تُنظَّف قبل غيرها</span></label>
 <label><span data-t="notel">ملاحظة (اختياري)</span><input id="f-note" maxlength="120"></label>
 <p class="bad" id="f-err" role="alert" hidden></p>
 <div class="acts"><button class="go" data-t="save">حفظ</button><button type="button" class="quiet" id="f-x" data-t="close">إغلاق</button><button type="button" class="bad" id="f-del" data-t="del">إلغاء الطلب</button></div></form></dialog>
@@ -122,7 +124,7 @@ const T={title:['تنظيف شقق السليمانية','Sulaymaniyah cleaning'
 demo:['نموذج للتجربة: الشقق والأوقات المعروضة أمثلة، وما تغيّره يُحفظ على جهازك فقط ولا يصل لغيرك.','Trial version: units and times shown are samples. Changes stay on your device and reach nobody else.'],reset:['أعد الأمثلة','Reset samples'],add:['طلب تنظيف جديد','New cleaning request'],undo:['تراجع','Undo'],unit:['رقم الشقة','Unit number'],leftnow:['الضيف خرج الآن','Guest has left now'],pick:['اختر الوقت','Pick a time'],day:['يوم الخروج','Checkout day'],today:['اليوم','Today'],tmrw:['غداً','Tomorrow'],latest:['آخر موعد للخروج','Latest checkout time'],
 hint:['إذا كان الوقت غير مؤكد (12 أو 1) اكتب الأخير، ثم اضغط «خرج الضيف» إن خرج قبله.','If unsure (12 or 1), enter the later one, then press "Guest left" if they leave earlier.'],notel:['ملاحظة (اختياري)','Note (optional)'],save:['حفظ','Save'],close:['إغلاق','Close'],del:['إلغاء الطلب','Cancel request'],
 s0:['بانتظار الخروج','Waiting'],s1:['خرج الضيف','Guest left'],s2:['جاري التنظيف','Cleaning'],s3:['تم','Done'],
-a0:['خرج الضيف','Guest left'],a1:['ابدأ التنظيف','Start cleaning'],a2:['تم التنظيف','Cleaning done'],edit:['تعديل','Edit'],
+a0:['خرج الضيف','Guest left'],a1:['ابدأ التنظيف','Start cleaning'],a2:['تم التنظيف','Cleaning done'],edit:['تعديل','Edit'],ur:['مستعجل','Urgent'],unur:['غير مستعجل','Not urgent'],urf:['مستعجل: تُنظَّف قبل غيرها','Urgent: clean before others'],urn:['صارت غير مستعجلة','No longer urgent'],
 ins:['الضيف ما زال بالداخل','Guest still inside'],insb:['أبلغ {x} الساعة {t}','Reported by {x} at {t}'],ct:['سأتواصل مع الضيف','I will contact the guest'],ctd:['{x} يتواصل مع الضيف','{x} is contacting the guest'],noct:['لم يتواصل أحد مع الضيف بعد','Nobody has contacted the guest yet'],newo:['حدد وقت خروج جديد','Set new checkout time'],insm:['ظهر التنبيه للمسؤولين: {u}','Alert shown to managers: {u}'],insn:['كان الضيف بالداخل عند الوصول','Guest was inside on arrival'],
 late:['تأخر الخروج {n} دقيقة','Checkout {n} min late'],by:['طلبها {x}','Requested by {x}'],wk:['العامل: {x}','Cleaner: {x}'],
 none:['لا توجد طلبات مفتوحة','No open requests'],noneh:['أضف طلباً ليظهر هنا مباشرة.','Add a request and it appears here.'],nor:['لا توجد شقق أخرى اليوم.','No other units today.'],
@@ -153,13 +155,14 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const open=()=>S.jobs.filter(j=>j.st<3||d0(j.s[2])===d0(Date.now()));
 const lateBy=j=>j.st===0?Math.floor((Date.now()-j.out)/MIN):0;
 function order(){const rank=j=>j.st===3?9:j.ins?(wkr()?1.5:-1):wkr()?(j.st===2?(j.w===S.me?0:3):j.st===1?1:2):j.st;
- return open().sort((a,b)=>rank(a)-rank(b)||(a.st===0?a.out-b.out:(a.s[0]||0)-(b.s[0]||0)))}
+ const key=j=>rank(j)-(j.ur&&!j.ins&&j.st<2?.3:0);
+ return open().sort((a,b)=>key(a)-key(b)||(a.st===0?a.out-b.out:(a.s[0]||0)-(b.s[0]||0)))}
 const steps=j=>`<ol class="steps">${[0,1,2,3].map(i=>`<li class="${i<=j.st?'on':''}"><b>${t('s'+i)}</b>${i?time(j.s[i-1]):time(j.out)}</li>`).join('')}</ol>`;
-const facts=j=>{const f=[],l=lateBy(j);if(j.ins){f.push(`<span class="bad">${t('ins')}</span>`,`<span>${t('insb',{x:e(nm(j.ins.by)),t:time(j.ins.at)})}</span>`,j.ins.ct!=null?`<span>${t('ctd',{x:e(nm(j.ins.ct))})}</span>`:`<span class="bad">${t('noct')}</span>`)}if(l>0)f.push(`<span class="bad">${t('late',{n:l})}</span>`);
+const facts=j=>{const f=[],l=lateBy(j);if(j.ur&&j.st<3)f.push(`<span class="ur">${t('ur')}</span>`);if(j.ins){f.push(`<span class="bad">${t('ins')}</span>`,`<span>${t('insb',{x:e(nm(j.ins.by)),t:time(j.ins.at)})}</span>`,j.ins.ct!=null?`<span>${t('ctd',{x:e(nm(j.ins.ct))})}</span>`:`<span class="bad">${t('noct')}</span>`)}if(l>0)f.push(`<span class="bad">${t('late',{n:l})}</span>`);
  f.push(`<span>${t('by',{x:e(nm(j.by))})}</span>`);if(j.w!=null)f.push(`<span>${t('wk',{x:e(nm(j.w))})}</span>`);if(j.note)f.push(`<span><bdi>${e(j.note)}</bdi></span>`);return`<div class="facts">${f.join('')}</div>`};
 const can=j=>j.st===0||(wkr()&&(j.st===1||(j.st===2&&j.w===S.me)));
 const canIns=j=>wkr()&&!j.ins&&(j.st===1||(j.st===0&&Date.now()>=j.out)||(j.st===2&&j.w===S.me));
-const acts=j=>{const free=j.ins&&j.ins.ct==null&&!wkr(),b=(free?`<button type="button" class="go" data-ct="${j.id}">${t('ct')}</button>`:'')+(can(j)?`<button type="button" class="${free?'quiet':'go'}" data-go="${j.id}">${t('a'+j.st)}</button>`:'')+(canIns(j)?`<button type="button" class="warn" data-ins="${j.id}">${t('ins')}</button>`:'')+(j.st<3&&!wkr()?`<button type="button" class="quiet" data-ed="${j.id}">${t(j.ins?'newo':'edit')}</button>`:'');return b?`<div class="acts">${b}</div>`:''};
+const acts=j=>{const free=j.ins&&j.ins.ct==null&&!wkr(),b=(free?`<button type="button" class="go" data-ct="${j.id}">${t('ct')}</button>`:'')+(can(j)?`<button type="button" class="${free?'quiet':'go'}" data-go="${j.id}">${t('a'+j.st)}</button>`:'')+(canIns(j)?`<button type="button" class="warn" data-ins="${j.id}">${t('ins')}</button>`:'')+(j.st<2&&!wkr()?`<button type="button" class="quiet" data-ur="${j.id}">${t(j.ur?'unur':'ur')}</button>`:'')+(j.st<3&&!wkr()?`<button type="button" class="quiet" data-ed="${j.id}">${t(j.ins?'newo':'edit')}</button>`:'');return b?`<div class="acts">${b}</div>`:''};
 function draw(){
  document.documentElement.lang=L()?'en':'ar';document.documentElement.dir=L()?'ltr':'rtl';
  document.querySelectorAll('[data-t]').forEach(x=>x.textContent=t(x.dataset.t));$('lang').textContent=L()?'عربي':'EN';
@@ -184,14 +187,14 @@ const tms=()=>{const p=$('f-out').parentNode;p.dataset.ph=t('pick');p.classList.
 function form(j){editId=j?.id??null;$('dlg-h').textContent=j?t('edt')+' '+j.unit:t('newt');$('f').reset();$('f-err').hidden=true;
  $('units').innerHTML=[...new Set(S.jobs.map(x=>x.unit))].sort().map(u=>`<option value="${e(u)}">`).join('');
  $('f-outbox').hidden=!!j&&j.st>0;$('f-del').hidden=!j;$('f-when').hidden=false;$('f-unit').disabled=!!j;
- if(j){$('f-unit').value=j.unit;$('f-out').value=hm(j.out);$('f-day').value=d0(j.out)>d0(Date.now())?1:0;$('f-note').value=j.note}
+ if(j){$('f-unit').value=j.unit;$('f-out').value=hm(j.out);$('f-day').value=d0(j.out)>d0(Date.now())?1:0;$('f-note').value=j.note;$('f-ur').checked=!!j.ur}
  tms();show($('dlg'))}
 $('f').addEventListener('submit',v=>{v.preventDefault();const err=k=>{$('f-err').textContent=t(k);$('f-err').hidden=false};
  const j=S.jobs.find(x=>x.id===editId),unit=$('f-unit').value.trim().toUpperCase().replace(/\s+/g,''),now=$('f-now').checked,o=$('f-out').value,fixed=j&&j.st>0;
  if(!unit)return err('eu');if(!j&&S.jobs.some(x=>x.unit===unit&&x.st<3))return err('dup');if(!fixed&&!now&&!o)return err('eo');
  const out=fixed?j.out:now?Date.now():at(plus(d0(Date.now()),+$('f-day').value),o);
- const note=$('f-note').value.trim();$('dlg').close();
- commit(t(j?'saved':'added'),()=>{const x=j||{id:S.id++,unit,by:S.me,st:0,w:null,s:[]};if(x.ins&&(now||hm(out)!==hm(x.out)||d0(out)!==d0(x.out)))x.ins=null;Object.assign(x,{out,note});if(now&&!fixed){x.st=1;x.s=[Date.now()]}if(!j)S.jobs.push(x)})});
+ const note=$('f-note').value.trim(),ur=$('f-ur').checked;$('dlg').close();
+ commit(t(j?'saved':'added'),()=>{const x=j||{id:S.id++,unit,by:S.me,st:0,w:null,s:[]};if(x.ins&&(now||hm(out)!==hm(x.out)||d0(out)!==d0(x.out)))x.ins=null;Object.assign(x,{out,note,ur});if(now&&!fixed){x.st=1;x.s=[Date.now()]}if(!j)S.jobs.push(x)})});
 $('f-now').addEventListener('change',()=>$('f-when').hidden=$('f-now').checked);
 ['input','change'].forEach(v=>$('f-out').addEventListener(v,tms));
 $('f-x').addEventListener('click',()=>$('dlg').close());
@@ -199,12 +202,13 @@ $('f-del').addEventListener('click',()=>{$('dlg').close();commit(t('deld'),()=>S
 $('add').addEventListener('click',()=>form());
 $('board').addEventListener('click',v=>{const g=v.target.closest('[data-go]'),d=v.target.closest('[data-ed]');
  if(d)return form(S.jobs.find(x=>x.id===+d.dataset.ed));const c=v.target.closest('[data-ct]'),n=v.target.closest('[data-ins]');
+ const q=v.target.closest('[data-ur]');if(q){const j=S.jobs.find(x=>x.id===+q.dataset.ur);return commit(j.unit+' · '+t(j.ur?'urn':'ur'),()=>j.ur=!j.ur)}
  if(c){const j=S.jobs.find(x=>x.id===+c.dataset.ct);return commit(j.unit+' · '+t('ctd',{x:nm(S.me)}),()=>j.ins.ct=S.me)}
  if(n){const j=S.jobs.find(x=>x.id===+n.dataset.ins);return commit(t('insm',{u:j.unit}),()=>{j.st=0;j.s=[];j.w=null;j.insN=(j.insN||0)+1;j.ins={by:S.me,at:Date.now(),ct:null}})}
  if(!g)return;const j=S.jobs.find(x=>x.id===+g.dataset.go);
  commit(j.unit+' · '+t('s'+(j.st+1)),()=>{j.ins=null;j.s[j.st]=Date.now();if(j.st===1)j.w=S.me;j.st++})});
 $('toast').lastElementChild.addEventListener('click',()=>{if(back){S.jobs=JSON.parse(back);save();draw()}$('toast').hidden=true});
-$('copy').addEventListener('click',async()=>{const x=open().sort((a,b)=>a.out-b.out).map(j=>{const c=x=>new Date(x).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});return j.unit+' '+(j.ins?'GUEST STILL INSIDE, please contact the guest':[`check out ${d0(j.out)>d0(Date.now())?'tomorrow ':''}${c(j.out)}`,'guest left, ready to clean','cleaning now','check out done ✅'][j.st])}).join('\n');
+$('copy').addEventListener('click',async()=>{const x=open().sort((a,b)=>a.out-b.out).map(j=>{const c=x=>new Date(x).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});return j.unit+' '+(j.ur&&j.st<3?'URGENT, ':'')+(j.ins?'GUEST STILL INSIDE, please contact the guest':[`check out ${d0(j.out)>d0(Date.now())?'tomorrow ':''}${c(j.out)}`,'guest left, ready to clean','cleaning now','check out done ✅'][j.st])}).join('\n');
  try{await navigator.clipboard.writeText(x);toast(t('copied'))}catch{toast(t('nocopy'))}});
 $('me').addEventListener('change',()=>{S.me=+$('me').value;save();draw()});
 $('lang').addEventListener('click',()=>{S.en=!S.en;save();draw()});
